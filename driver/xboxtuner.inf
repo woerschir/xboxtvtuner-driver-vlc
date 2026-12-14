@@ -1,0 +1,83 @@
+; xboxtuner.inf - Xbox One Digital TV Tuner (USB 045E:02D5), driver BDA sperimentale.
+;
+; SOLO PER MACCHINE/VM DI TEST con test-signing attivo. Installazione sempre
+; manuale (Gestione dispositivi -> Aggiorna driver -> Sfoglia). Vedi README.md.
+;
+; Il firmware del demodulatore (dvb-demod-mn88472-02.fw) NON e' incluso: va
+; copiato a mano in %SystemRoot%\System32\drivers (licenza non chiarita).
+
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = Media
+ClassGuid   = {4d36e96c-e325-11ce-bfc1-08002be10318}
+Provider    = %ProviderName%
+CatalogFile = xboxtuner.cat
+DriverVer   = 12/14/2026,0.3.2.0
+PnpLockdown = 1
+
+[SourceDisksNames]
+1 = %DiskName%,,,
+
+[SourceDisksFiles]
+xboxtuner.sys           = 1
+dvb-usb-dib0700-1.20.fw = 1
+
+[DestinationDirs]
+DefaultDestDir     = 12
+XboxTuner.CopyFiles = 12
+
+[Manufacturer]
+%ManufacturerName% = XboxTuner, NTamd64
+
+[XboxTuner.NTamd64]
+%DeviceDesc% = XboxTuner.Install, USB\VID_045E&PID_02D5
+
+[XboxTuner.Install.NTamd64]
+Include   = ks.inf, kscaptur.inf, bda.inf
+Needs     = KS.Registration, KSCAPTUR.Registration.NT, BDA.Installation.NT
+CopyFiles = XboxTuner.CopyFiles
+
+[XboxTuner.CopyFiles]
+xboxtuner.sys
+dvb-usb-dib0700-1.20.fw
+
+[XboxTuner.Install.NTamd64.Services]
+AddService = XboxTuner, 0x00000002, XboxTuner.Service
+
+[XboxTuner.Service]
+DisplayName   = %ServiceName%
+ServiceType   = 1               ; SERVICE_KERNEL_DRIVER
+StartType     = 3               ; SERVICE_DEMAND_START
+ErrorControl  = 1               ; SERVICE_ERROR_NORMAL
+ServiceBinary = %12%\xboxtuner.sys
+
+; Interfacce dei due filtri: KSCATEGORY_BDA_NETWORK_TUNER e
+; KSCATEGORY_BDA_RECEIVER_COMPONENT; stringa di riferimento = ReferenceGuid del
+; KSFILTER_DESCRIPTOR (driver/guids.c); sezione con CLSID KsProxy e nome.
+[XboxTuner.Install.NTamd64.Interfaces]
+AddInterface = {71985F48-1CA1-11D3-9CC8-00C04F7971E0}, {C68E44B6-6AB6-4F48-AD9D-922473CAF313}, XboxTuner.Tuner
+AddInterface = {FD0A5AF4-B41D-11D2-9C95-00C04F7971E0}, {DB30446B-69AD-4BE3-9B93-6155D10E3611}, XboxTuner.Capture
+
+[XboxTuner.Tuner]
+AddReg = XboxTuner.Tuner.AddReg
+
+[XboxTuner.Tuner.AddReg]
+HKR,,CLSID,,%KsProxy.CLSID%
+HKR,,FriendlyName,,%TunerName%
+
+[XboxTuner.Capture]
+AddReg = XboxTuner.Capture.AddReg
+
+[XboxTuner.Capture.AddReg]
+HKR,,CLSID,,%KsProxy.CLSID%
+HKR,,FriendlyName,,%CaptureName%
+
+[Strings]
+ProviderName     = "xboxtuner-bda (open source, sperimentale)"
+ManufacturerName = "xboxtuner-bda"
+DiskName         = "xboxtuner-bda"
+DeviceDesc       = "Xbox One Digital TV Tuner (BDA, sperimentale)"
+ServiceName      = "Xbox One Digital TV Tuner BDA (sperimentale)"
+TunerName        = "Xbox One TV Tuner"
+CaptureName      = "Xbox One TV Capture"
+KsProxy.CLSID    = "{17CCA71B-ECD7-11D0-B908-00A0C9223196}"

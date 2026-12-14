@@ -1,0 +1,29 @@
+; Libreria di import per bdasup.sys, generata dalle dichiarazioni di
+; include/ddk/bdasup.h (mingw-w64). x64: nomi non decorati.
+LIBRARY bdasup.sys
+EXPORTS
+BdaCheckChanges
+BdaCommitChanges
+BdaCreateFilterFactory
+BdaCreateFilterFactoryEx
+BdaCreatePin
+BdaCreateTopology
+BdaDeletePin
+BdaFilterFactoryUpdateCacheData
+BdaGetChangeState
+BdaInitFilter
+BdaMethodCreatePin
+BdaMethodCreateTopology
+BdaMethodDeletePin
+BdaPropertyGetControllingPinId
+BdaPropertyGetPinControl
+BdaPropertyNodeDescriptors
+BdaPropertyNodeEvents
+BdaPropertyNodeMethods
+BdaPropertyNodeProperties
+BdaPropertyNodeTypes
+BdaPropertyPinTypes
+BdaPropertyTemplateConnections
+BdaStartChanges
+BdaUninitFilter
+BdaValidateNodeProperty
